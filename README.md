@@ -41,9 +41,14 @@ adb emu gsm call 5551112233
 
 ## Telefona kurulum
 1. APK'yı telefona atıp yükleyin (bilinmeyen kaynaklara izin verin).
-2. Uygulamayı açın, **AYARLA**'ya basıp *varsayılan telefon uygulaması* olarak seçin.
-3. Rehber, arama ve bildirim izinlerini verin.
-4. Xiaomi / Huawei gibi cihazlarda uygulama ayarlarından **"Kilit ekranında göster"** iznini ayrıca açın.
+2. Uygulamayı açın; kurulum ekranı eksik adımları sırayla gösterir:
+   - *varsayılan telefon uygulaması* seçimi,
+   - rehber, arama ve bildirim izinleri,
+   - (Android 14+) tam ekran bildirim izni,
+   - (Xiaomi / Poco / Redmi) **"Kilit ekranında göster"** ve **"Arka planda çalışırken açılır pencereler"** izinleri — bunlar açılmazsa kilitliyken arama ekranı gelmez, sadece bildirim düşer.
+3. Kurulum bitince uygulama simgesi bir şey göstermeden kapanır.
+
+Ekran telefonun açık / koyu temasını izler; butonlar alttaki gezinme tuşlarının üstünde kalır.
 
 ## Bilinen sınırlar
 - Tuş takımı ve arama geçmişi yok; giden aramalar Rehber uygulamasından yapılır (görüşme ekranı yine bu uygulamanınkidir).

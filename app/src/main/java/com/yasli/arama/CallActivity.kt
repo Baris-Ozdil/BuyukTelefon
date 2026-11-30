@@ -8,6 +8,7 @@ import android.telecom.VideoProfile
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -34,13 +35,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Green = Color(0xFF1B8E2D)
-private val Red = Color(0xFFD32F2F)
-private val Amber = Color(0xFFFFE082)
-
 class CallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent { CallScreen(onDone = ::finish) }
     }
@@ -88,9 +86,11 @@ private fun CallScreen(onDone: () -> Unit) {
 
     val number = numberOf(main.call)
     val (name, photo) = rememberContact(number)
+    val p = palette()
 
     Column(
-        Modifier.fillMaxSize().background(Color.White).padding(16.dp),
+        // safeDrawingPadding: butonlar alttaki gezinme tuşlarının altında kalmasın
+        Modifier.fillMaxSize().background(p.bg).safeDrawingPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Görüşme sürerken ikinci arama gelirse: kiminle konuşulduğu ve AÇ'ın ne yapacağı açıkça yazılır.
@@ -98,8 +98,8 @@ private fun CallScreen(onDone: () -> Unit) {
             val (otherName, _) = rememberContact(numberOf(ongoing.call))
             Text(
                 "Şu an ${otherName ?: numberOf(ongoing.call)} ile görüşüyorsunuz.\nAÇ'a basarsanız o görüşme kapanır.",
-                fontSize = 22.sp, textAlign = TextAlign.Center, color = Color.Black,
-                modifier = Modifier.fillMaxWidth().background(Amber, RoundedCornerShape(16.dp)).padding(12.dp),
+                fontSize = 22.sp, textAlign = TextAlign.Center, color = p.bannerText,
+                modifier = Modifier.fillMaxWidth().background(p.bannerBg, RoundedCornerShape(16.dp)).padding(12.dp),
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -107,16 +107,16 @@ private fun CallScreen(onDone: () -> Unit) {
         if (photo != null) {
             Image(photo.asImageBitmap(), null, photoMod, contentScale = ContentScale.Crop)
         } else {
-            Icon(Icons.Filled.Person, null, photoMod.background(Color.LightGray), tint = Color.White)
+            Icon(Icons.Filled.Person, null, photoMod.background(p.avatarBg), tint = Color.White)
         }
         Spacer(Modifier.height(24.dp))
         Text(
             name ?: number.ifBlank { "Bilinmeyen numara" },
             fontSize = 44.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            lineHeight = 50.sp, color = Color.Black,
+            lineHeight = 50.sp, color = p.text,
         )
-        if (name != null) Text(number, fontSize = 26.sp, color = Color.DarkGray)
-        Text(statusText(main.state), fontSize = 26.sp, color = Color.DarkGray, modifier = Modifier.padding(top = 8.dp))
+        if (name != null) Text(number, fontSize = 26.sp, color = p.subText)
+        Text(statusText(main.state), fontSize = 26.sp, color = p.subText, modifier = Modifier.padding(top = 8.dp))
 
         Spacer(Modifier.weight(1f))
 
