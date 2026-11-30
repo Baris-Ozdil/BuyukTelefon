@@ -2,6 +2,7 @@ package com.yasli.arama
 
 import android.Manifest
 import android.app.role.RoleManager
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -29,17 +30,26 @@ class MainActivity : ComponentActivity() {
 
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         refresh()
+        if (isDialer) finish() // kurulum tamam
     }
-    private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+    private val permLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (isDialer && intent?.data == null) finish() // kurulum tamam
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         refresh()
         val perms = mutableListOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
         if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
-        permLauncher.launch(perms.toTypedArray())
+        val missing = perms.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
 
         val dialNumber = intent?.data?.takeIf { it.scheme == "tel" }?.schemeSpecificPart
+        // Kurulum bittiyse gösterilecek bir şey yok.
+        if (isDialer && missing.isEmpty() && dialNumber == null) {
+            finish()
+            return
+        }
+        if (missing.isNotEmpty()) permLauncher.launch(missing.toTypedArray())
 
         setContent {
             Column(
@@ -53,11 +63,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.height(32.dp))
                         Big("ARA", Color(0xFF1B8E2D)) { placeCall(dialNumber) }
                     }
-                    isDialer -> Text(
-                        "Hazır.\nArama gelince büyük ekran açılacak.",
-                        fontSize = 32.sp, textAlign = TextAlign.Center, color = Color.Black,
-                    )
-                    else -> {
+                    !isDialer -> {
                         Text(
                             "Bu uygulamayı varsayılan telefon uygulaması yapın.",
                             fontSize = 28.sp, textAlign = TextAlign.Center, color = Color.Black,
